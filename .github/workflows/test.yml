@@ -1,0 +1,53 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: ["20", "22.19", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  version:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require a version bump for shipped plugin changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- plugins package.json; then
+            echo "No shipped plugin files changed; no bump required."
+            exit 0
+          fi
+          head_pkg=$(node -p "require('./package.json').version")
+          head_plugin=$(node -p "require('./plugins/dsh/.codex-plugin/plugin.json').version")
+          if [ "$head_pkg" != "$head_plugin" ]; then
+            echo "::error::package.json ($head_pkg) and plugin.json ($head_plugin) must match."
+            exit 1
+          fi
+          if git cat-file -e "$BASE_SHA:package.json" 2>/dev/null; then
+            base_pkg=$(git show "$BASE_SHA:package.json" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
+            echo "base $base_pkg -> head $head_pkg"
+            if [ "$head_pkg" = "$base_pkg" ]; then
+              echo "::error::This pull request changes shipped plugin files but leaves the version at $base_pkg."
+              exit 1
+            fi
+          fi

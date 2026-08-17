@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting / 排障
+    url: https://github.com/cpj-dev/dsh-plugin-codex/blob/main/docs/troubleshooting.md
+    about: Read the recovery table before opening an issue.
+  - name: DeepSeek Harness
+    url: https://github.com/deepseek-ai/deepseek-harness
+    about: Upstream runtime issues that reproduce without this plugin.

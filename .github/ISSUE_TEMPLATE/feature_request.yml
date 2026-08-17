@@ -1,0 +1,28 @@
+name: Feature request / 功能建议
+description: Propose a scoped enhancement / 提出范围明确的增强
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep proposals scoped to this Codex plugin. DeepSeek Harness core changes belong upstream.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / 问题
+      description: What is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / 建议
+      description: What should `$dsh:*` / MCP do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility / 兼容性
+      description: Does this need a dsh-compat.md row or a pin bump?

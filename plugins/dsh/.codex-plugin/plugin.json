@@ -1,0 +1,33 @@
+{
+  "name": "dsh",
+  "version": "0.1.0",
+  "description": "Use DeepSeek Harness from Codex for review, critique, rescue, and resumable multi-turn tasks.",
+  "author": {
+    "name": "cpj"
+  },
+  "homepage": "https://github.com/cpj-dev/dsh-plugin-codex",
+  "repository": "https://github.com/cpj-dev/dsh-plugin-codex",
+  "license": "MIT",
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "codex",
+    "code-review",
+    "delegation"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "DeepSeek Harness",
+    "shortDescription": "Review, critique, and rescue with DeepSeek Harness",
+    "longDescription": "Run DeepSeek Harness from Codex for read-only review, adversarial critique, write-capable rescue, background jobs, and resumable multi-turn sessions.",
+    "developerName": "cpj",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Ask DeepSeek Harness to review my current changes",
+      "Use $dsh:setup to install the pinned dsh CLI",
+      "Hand a bug investigation to $dsh:rescue"
+    ]
+  }
+}
