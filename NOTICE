@@ -1,0 +1,155 @@
+dsh-plugin-codex
+================
+
+This product is licensed under the MIT License. See LICENSE.
+
+This NOTICE file records third-party copyrights, licenses, and design
+provenance. It does not modify LICENSE.
+
+This project is not affiliated with, endorsed by, or sponsored by DeepSeek,
+OpenAI, xAI, Sendbird, or the authors of the community projects listed below.
+Product and project names remain those of their respective owners.
+
+How to read this file
+---------------------
+
+- "Runtime" — used at execution time; not copied into this repository.
+- "Architectural inspiration" — layout or process ideas; source in this
+  repository is original.
+- "Mechanism port" — a protocol reimplemented here; upstream files are not
+  vendored.
+- "Research reference" — cited evidence; no code incorporated.
+- "Reviewed, not incorporated" — read while designing; not a dependency.
+- "Port source" — sibling plugin whose DSH runtime behavior was transplanted.
+
+
+This software
+-------------
+
+Copyright (c) 2026 dsh-plugin-codex contributors
+MIT License — LICENSE
+
+
+Port source
+-----------
+
+cpj-dev/dsh-plugin-cc @ c9bb7df
+  https://github.com/cpj-dev/dsh-plugin-cc
+  Copyright (c) 2026 cpj
+  MIT License
+
+  DSH argv, overlays, broker run-to-idle loop, and job semantics were
+  adapted from this sibling. That repository is not vendored wholesale.
+
+
+Runtime (not vendored)
+----------------------
+
+DeepSeek Harness
+  https://github.com/deepseek-ai/deepseek-harness
+  Copyright (c) 2026 DeepSeek
+  MIT License
+
+  This plugin composes the public CLI and SDK wire protocol. It does not
+  copy DeepSeek Harness source. `$dsh:setup` installs pinned npm packages
+  (`@deepseek-ai/dsh`, `@deepseek-ai/dsh-sdk-jsonrpc-server`, and that
+  server's published peerDependencies) into the user's runtime state root
+  and a versioned profile.
+
+  The broker's run-to-idle loop in `plugins/dsh/scripts/dsh-broker.mjs`
+  follows the published SDK client algorithm (`HarnessSession.run`: wait
+  for the prompt's `agent/inbox/spliced` receipt, collect `session.event`s,
+  stop at `session.status: idle`). That TypeScript SDK is not vendored.
+
+
+Architectural inspiration (original source in this repo)
+--------------------------------------------------------
+
+openai/codex-plugin-cc
+  https://github.com/openai/codex-plugin-cc
+  Copyright 2026 OpenAI
+  Apache License 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  Used as: job model, companion entry, unix-socket broker for a shared
+  long-lived runtime. No source files were copied.
+
+xai-org/grok-build-plugin-cc
+  https://github.com/xai-org/grok-build-plugin-cc
+  Copyright 2026 xAI
+  Apache License 2.0
+
+  Used as: marketplace plugin layout and detached run-worker job model.
+  No source files were copied.
+
+sendbird/cc-plugin-codex
+  https://github.com/sendbird/cc-plugin-codex
+  Apache License 2.0
+
+  Used as: Codex-host skill surface (`$plugin:skill`) and hook layout.
+  No source files were copied. Background execution here is a detached
+  worker, not `spawn_agent`.
+
+stdevMac/grok-in-codex
+  https://github.com/stdevMac/grok-in-codex
+  Apache License 2.0
+
+  Used as: Codex MCP + thin skill pattern, and the requirement that MCP
+  tools take an explicit project `cwd`. No source files were copied.
+
+Because this repository does not redistribute those Apache-2.0 works or
+create a derivative of their source, the Apache license text is not
+reproduced here. The copyright and license identification are recorded
+for provenance.
+
+
+Mechanism port (reimplemented, not vendored)
+--------------------------------------------
+
+xiaobright/dsh-anchored-standard @ 0a38616
+  https://github.com/xiaobright/dsh-anchored-standard
+  Copyright (c) 2026 xiaobright
+  Portions Copyright (c) 2026 DeepSeek
+  MIT License
+
+  `plugins/dsh/scripts/lib/tool-bootstrap.mjs` reimplements the
+  assemble-filter / per-session promotion protocol (bootstrap tool pair,
+  `promoteOn: either`, suppressed context sources, fail-open to the full
+  catalog) against this plugin's headless/codex `--patch` path.
+
+  It is not a copy of that Web agent preset. Differences that matter:
+
+  - no `dsh-agent-presets` install
+  - sandboxed one-shot `tool-bash`, not persistent PTY bash
+  - no `dsh-fs-local`
+
+
+Research references (no code incorporated)
+------------------------------------------
+
+xiaobright/modeltest
+  https://github.com/xiaobright/modeltest
+  Author: xiaobright
+
+  Cited while designing `--mode anchored-standard` as experimental
+  evidence that DeepSeek V4 Pro conditions on the first-request tool
+  catalog. No source from that repository is shipped here.
+
+
+Related work reviewed and not incorporated
+------------------------------------------
+
+yjh051108/dsh-routing-suite
+  https://github.com/yjh051108/dsh-routing-suite
+  MIT License (per that repository's README)
+
+  Reviewed while designing `--mode anchored-standard`. Not installed,
+  not vendored, and not used at runtime.
+
+
+Community documents
+-------------------
+
+Contributor Covenant, version 2.1
+  https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
+  See CODE_OF_CONDUCT.md (Attribution).

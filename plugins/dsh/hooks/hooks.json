@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/session-start.mjs\"",
+            "statusMessage": "DeepSeek Harness plugin ready"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/unread-result-hook.mjs\"",
+            "statusMessage": "Checking DeepSeek Harness jobs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$PLUGIN_ROOT/hooks/review-gate-hook.mjs\"",
+            "statusMessage": "DeepSeek Harness review gate"
+          }
+        ]
+      }
+    ]
+  }
+}

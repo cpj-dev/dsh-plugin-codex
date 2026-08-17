@@ -1,0 +1,20 @@
+{
+  "name": "dsh-plugin-codex",
+  "interface": {
+    "displayName": "DeepSeek Harness"
+  },
+  "plugins": [
+    {
+      "name": "dsh",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dsh"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

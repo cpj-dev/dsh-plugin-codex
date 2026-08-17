@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+.internal/
+implementation-notes.md
+*.log
+.DS_Store
+.dsh/
+tmp/
