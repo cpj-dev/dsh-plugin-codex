@@ -4,7 +4,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { COMPANION, isolatedEnv, makeTempDir, writeExecutable } from "./helpers.mjs";
-import { HARNESS_CLI_PACKAGE, HARNESS_NPM_VERSION, HARNESS_SDK_JSONRPC_PACKAGE } from "../plugins/dsh/scripts/lib/dsh.mjs";
+import {
+  HARNESS_CLI_PACKAGE,
+  HARNESS_NPM_VERSION,
+  HARNESS_SDK_JSONRPC_PACKAGE,
+  selectHarnessNode
+} from "../plugins/dsh/scripts/lib/dsh.mjs";
+
+const HARNESS_NODE_OK = Boolean(selectHarnessNode());
 
 
 const FAKE_BIN_SOURCE = `#!/usr/bin/env node
@@ -103,7 +110,7 @@ function runSetup(args, env) {
   });
 }
 
-test("setup --harness commits runtimeRef and a versioned profile", () => {
+test("setup --harness commits runtimeRef and a versioned profile", { skip: !HARNESS_NODE_OK }, () => {
   const dir = makeTempDir();
   const env = isolatedEnv(dir);
   const binDir = path.join(dir, "bin");
@@ -132,7 +139,7 @@ test("setup --harness commits runtimeRef and a versioned profile", () => {
   assert.doesNotMatch(patch, /^\[\]$/m);
 });
 
-test("failed plugin add does not replace the previous config", () => {
+test("failed plugin add does not replace the previous config", { skip: !HARNESS_NODE_OK }, () => {
   const dir = makeTempDir();
   const env = isolatedEnv(dir);
   const binDir = path.join(dir, "bin");
@@ -153,7 +160,7 @@ test("failed plugin add does not replace the previous config", () => {
   assert.equal(after.runtimeRef.profileName, before.runtimeRef.profileName);
 });
 
-test("check without PLUGIN_DATA still reads committed runtimeRef", () => {
+test("check without PLUGIN_DATA still reads committed runtimeRef", { skip: !HARNESS_NODE_OK }, () => {
   const dir = makeTempDir();
   const env = isolatedEnv(dir);
   const binDir = path.join(dir, "bin");

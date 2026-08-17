@@ -17,7 +17,7 @@
 | `$dsh:cancel` | `dsh_cancel` | `--broker` / `--purge` / `--purge-runtime` |
 | `$dsh:import` | `dsh_import` | 实验性，必须 `--source` |
 
-公共旗标：`--json` `--cwd` `--model` `--effort` `--mode` `--wait`/`--background`。review 另有 `--base` `--scope`。run/rescue 另有 `--write` `--session` `--resume` `--fresh` `--prompt-file` `--timeout-ms`。
+公共旗标：`--json` `--cwd` `--model` `--effort` `--mode` `--wait`/`--background`。review 另有 `--base` `--scope`。run/rescue 另有 `--write` `--session` `--resume` `--fresh`（`--fresh` 压过 `--session`/`--resume`）`--prompt-file` `--timeout-ms`。`--wait` 对 run/rescue 同样有效，会取消 `--background`。
 
 每个 MCP 工具都要传项目 `cwd`。
 

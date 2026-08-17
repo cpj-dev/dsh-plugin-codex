@@ -15,3 +15,5 @@ Initial Codex-native plugin.
 - Cancel records the worker pid + start time and will not revive a cancelled job.
 - A live broker rejects mismatched `--write` / `--model` / `--effort`, same as mode.
 - One-shot runs honor `--timeout-ms` (default 20 minutes). `--mine` without a session id errors.
+- Review skips untracked symlinks that resolve outside the repo. Zombie PIDs are treated as dead.
+- `--fresh` forces one-shot. `--wait` is consumed by `$dsh:run` / `$dsh:rescue`.

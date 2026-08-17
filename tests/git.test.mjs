@@ -26,6 +26,18 @@ test("empty working tree is reported as empty", () => {
   assert.equal(context.empty, true);
 });
 
+test("untracked symlink outside the repo is not followed", () => {
+  const repo = initGitRepo(makeTempDir("git-link-"));
+  commitFile(repo, "a.txt", "a\n");
+  const secret = path.join(path.dirname(repo), "secret.env");
+  fs.writeFileSync(secret, "DEEPSEEK_API_KEY=super-secret\n");
+  fs.symlinkSync(secret, path.join(repo, "leak.env"));
+  const target = resolveReviewTarget(repo, { scope: "working-tree" });
+  const context = collectReviewContext(repo, target);
+  assert.doesNotMatch(context.content, /super-secret/);
+  assert.match(context.content, /symlink outside repository; skipped/);
+});
+
 test("auto scope prefers a dirty working tree", () => {
   const repo = initGitRepo(makeTempDir("git-auto-"));
   commitFile(repo, "a.txt", "a\n");

@@ -732,7 +732,7 @@ async function executeTaskRun(request) {
     : normalizeMode(request.mode) ?? resolveMode({ config: readRuntimeConfig() });
   const permissionMode = write ? "workspace-write" : "read-only";
 
-  if (request.session || request.resume) {
+  if ((request.session || request.resume) && !request.fresh) {
     const workspaceRoot = resolveWorkspaceRoot(request.cwd);
     if (request.resume) {
       const jobs = listJobs(workspaceRoot).filter((job) => job.dshSessionId && job.dshSessionGeneration);
@@ -821,7 +821,7 @@ async function executeTaskRun(request) {
 async function handleRun(argv, { forceWrite = false } = {}) {
   const { options, positionals } = parseCommandInput(argv, {
     valueOptions: ["cwd", "model", "effort", "mode", "prompt-file", "timeout-ms", "job-id", "owner-session-id"],
-    booleanOptions: ["json", "background", "write", "session", "resume", "resume-last", "fresh"],
+    booleanOptions: ["json", "background", "write", "session", "resume", "resume-last", "fresh", "wait"],
     unknownMode: "positional"
   });
   const cwd = resolveCommandCwd(options);
@@ -833,13 +833,14 @@ async function handleRun(argv, { forceWrite = false } = {}) {
   if (!prompt) {
     prompt = readStdinIfPiped();
   }
+  const fresh = Boolean(options.fresh);
   const request = {
     cwd: workspaceRoot,
     prompt,
     write: forceWrite || Boolean(options.write),
-    session: Boolean(options.session),
-    resume: Boolean(options.resume || options["resume-last"]),
-    fresh: Boolean(options.fresh),
+    session: Boolean(options.session) && !fresh,
+    resume: Boolean(options.resume || options["resume-last"]) && !fresh,
+    fresh,
     model: options.model ?? null,
     effort: options.effort ?? null,
     mode: options.mode ?? null,
@@ -851,8 +852,12 @@ async function handleRun(argv, { forceWrite = false } = {}) {
   if (request.resume && request.mode) {
     process.stderr.write("Warning: --mode is ignored on --resume; the broker keeps its startup mode.\n");
   }
+  if (fresh && (options.session || options.resume || options["resume-last"])) {
+    process.stderr.write("Warning: --fresh forces a one-shot run; --session/--resume are ignored.\n");
+  }
 
-  if (options.background) {
+  const background = Boolean(options.background) && !options.wait;
+  if (background) {
     const jobId = options["job-id"] || generateJobId("task");
     const job = createJobRecord({
       id: jobId,

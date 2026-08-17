@@ -65,6 +65,36 @@ export function resolveReviewTarget(cwd, { base = null, scope = "auto" } = {}) {
   return { kind: "branch", base: resolvedBase, label: `branch changes vs ${resolvedBase}` };
 }
 
+function isInsideRepo(repoRoot, candidate) {
+  const root = path.resolve(repoRoot);
+  const resolved = path.resolve(candidate);
+  return resolved === root || resolved.startsWith(`${root}${path.sep}`);
+}
+
+function readUntrackedFile(repoRoot, file) {
+  const abs = path.join(repoRoot, file);
+  let st;
+  try {
+    st = fs.lstatSync(abs);
+  } catch {
+    return "(unreadable or binary; skipped)";
+  }
+  if (st.isSymbolicLink()) {
+    let resolved;
+    try {
+      resolved = fs.realpathSync(abs);
+    } catch {
+      return "(symlink; skipped)";
+    }
+    if (!isInsideRepo(repoRoot, resolved)) {
+      return "(symlink outside repository; skipped)";
+    }
+  } else if (!st.isFile()) {
+    return "(not a regular file; skipped)";
+  }
+  return fs.readFileSync(abs, "utf8");
+}
+
 function collectUntrackedContents(cwd, budget) {
   const list = tryGit(cwd, ["ls-files", "--others", "--exclude-standard"])
     .split(/\r?\n/)
@@ -79,7 +109,7 @@ function collectUntrackedContents(cwd, budget) {
     }
     let content = "";
     try {
-      content = fs.readFileSync(path.join(cwd, file), "utf8");
+      content = readUntrackedFile(cwd, file);
     } catch {
       content = "(unreadable or binary; skipped)";
     }

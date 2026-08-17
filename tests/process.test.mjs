@@ -5,6 +5,8 @@ import {
   describePid,
   isPidAlive,
   isRecordedPidAlive,
+  isRunnablePid,
+  isZombieState,
   terminateProcessTree,
   terminateRecordedProcessTree
 } from "../plugins/dsh/scripts/lib/process.mjs";
@@ -24,6 +26,14 @@ function spawnReady(script) {
   });
 }
 
+test("zombie process states are treated as not alive", () => {
+  assert.equal(isZombieState("Z"), true);
+  assert.equal(isZombieState("Z+"), true);
+  assert.equal(isZombieState("ZN"), true);
+  assert.equal(isZombieState("Ss"), false);
+  assert.equal(isZombieState("R"), false);
+});
+
 test("terminateProcessTree SIGKILLs a SIGTERM-ignoring process", async () => {
   const child = await spawnReady(
     "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); console.log('ready');"
@@ -31,7 +41,7 @@ test("terminateProcessTree SIGKILLs a SIGTERM-ignoring process", async () => {
   child.on("exit", () => {});
   const { survivors } = await terminateProcessTree(child.pid, { graceMs: 300 });
   assert.equal(survivors.length, 0);
-  assert.equal(isPidAlive(child.pid), false);
+  assert.equal(isRunnablePid(child.pid), false);
 });
 
 test("terminateProcessTree kills descendants too", async () => {
@@ -57,8 +67,8 @@ test("terminateProcessTree kills descendants too", async () => {
   });
 
   await terminateProcessTree(parent.pid, { graceMs: 1000 });
-  assert.equal(isPidAlive(parent.pid), false);
-  assert.equal(isPidAlive(grandchildPid), false);
+  assert.equal(isRunnablePid(parent.pid), false);
+  assert.equal(isRunnablePid(grandchildPid), false);
 });
 
 test("terminateProcessTree tolerates bogus pids", async () => {

@@ -98,6 +98,30 @@ test("run treats a dashed unknown token as prompt text", () => {
   assert.deepEqual(parsed.positionals, ["-frobnicate", "the", "bug"]);
 });
 
+test("run --wait is a boolean and does not join the prompt", () => {
+  const parsed = parseArgs(["--wait", "--background", "do the work"], {
+    booleanOptions: ["json", "background", "write", "session", "resume", "resume-last", "fresh", "wait"],
+    unknownMode: "positional"
+  });
+  assert.equal(parsed.options.wait, true);
+  assert.equal(parsed.options.background, true);
+  assert.deepEqual(parsed.positionals, ["do the work"]);
+});
+
+test("run --fresh ignores --session", () => {
+  const dir = makeTempDir();
+  const env = isolatedEnv(dir);
+  const committed = writeExecutable(path.join(dir, "committed"), "#!/bin/sh\necho fresh-one-shot\n");
+  commitFake(env, committed);
+  env.DEEPSEEK_API_KEY = "k";
+  const result = runCompanion(
+    ["run", "--fresh", "--session", "--json", "--cwd", dir, "--timeout-ms", "1000", "hello from fresh"],
+    env
+  );
+  assert.match(result.stderr, /--fresh forces a one-shot/);
+  assert.doesNotMatch(result.stderr, /No live broker|recorded session is gone|No resumable/);
+});
+
 test("invalid --timeout-ms is rejected", () => {
   const dir = makeTempDir();
   const env = isolatedEnv(dir);

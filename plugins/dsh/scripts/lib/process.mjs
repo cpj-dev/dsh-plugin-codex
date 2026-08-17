@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
 import process from "node:process";
 
 export function runCommand(command, args = [], options = {}) {
@@ -36,6 +37,27 @@ export function binaryAvailable(command, args = ["--version"], options = {}) {
   return { available: true, detail: firstLine ?? "ok" };
 }
 
+export function isZombieState(statField) {
+  return String(statField ?? "").trim().charAt(0).toUpperCase() === "Z";
+}
+
+export function readProcessState(pid) {
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
+    const close = stat.lastIndexOf(")");
+    if (close !== -1) {
+      return stat.slice(close + 2, close + 3);
+    }
+  } catch {
+    // not Linux or /proc unavailable
+  }
+  const result = runCommand("ps", ["-p", String(pid), "-o", "stat="]);
+  if (result.status !== 0) {
+    return null;
+  }
+  return result.stdout.trim() || null;
+}
+
 export function isPidAlive(pid) {
   if (!pid) {
     return false;
@@ -46,6 +68,14 @@ export function isPidAlive(pid) {
   } catch (error) {
     return error?.code === "EPERM";
   }
+}
+
+export function isRunnablePid(pid) {
+  if (!isPidAlive(pid)) {
+    return false;
+  }
+  const state = readProcessState(pid);
+  return !(state && isZombieState(state));
 }
 
 export function describePid(pid) {
@@ -115,11 +145,11 @@ function signalAll(pids, signal) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function pollUntilDead(pids, deadlineMs, pollMs) {
-  let survivors = pids.filter(isPidAlive);
+  let survivors = pids.filter(isRunnablePid);
   const deadline = Date.now() + deadlineMs;
   while (survivors.length > 0 && Date.now() < deadline) {
     await sleep(pollMs);
-    survivors = survivors.filter(isPidAlive);
+    survivors = survivors.filter(isRunnablePid);
   }
   return survivors;
 }

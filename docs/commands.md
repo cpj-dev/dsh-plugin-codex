@@ -52,9 +52,9 @@ Read-only sandbox. Empty diffs and unknown `--base` fail before enqueue. Critiqu
 | `--write` | `workspace-write` (default `read-only`) |
 | `--session` | broker path; records a resumable dsh session |
 | `--resume`, `--resume-last` | continue the latest recorded session if the live generation matches |
-| `--fresh` | force one-shot |
+| `--fresh` | force one-shot; overrides `--session` / `--resume` |
 | `--mode` | ignored on resume |
-| `--background` | detach `run-worker` |
+| `--background` / `--wait` | host-side only; `--wait` keeps the run in the foreground |
 | `--timeout-ms <n>` | one-shot watchdog and broker turn timeout (default 20 minutes; positive integer) |
 
 `$dsh:rescue` is `$dsh:run --write` shaped for delegated investigation.
